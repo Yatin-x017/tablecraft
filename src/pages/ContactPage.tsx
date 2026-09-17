@@ -131,12 +131,13 @@ export function ContactPage() {
                   {settings?.city ?? "Find us on the map"}
                 </span>
               </div>
+              {/* OpenStreetMap embed — no API key needed, unlike the stale signed
+                  Google embed URL that rendered blank. 48 Sprinkle St, Brooklyn. */}
               <iframe
                 title="Map to Crumb & Confetti"
-                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3025.5!2d-73.99!3d40.68!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zNDDCsDQwJzQ4LjAiTiA3M8KwNTknMjQuMCJX!5e0!3m2!1sen!2sus!4v1700000000000!5m2!1sen!2sus"
-                className="h-[420px] w-full border-0"
+                src="https://www.openstreetmap.org/export/embed.html?bbox=-74.0060%2C40.6700%2C-73.9800%2C40.6880&layer=mapnik&marker=40.678265%2C-73.992967"
+                className="h-[420px] w-full border-0 bg-surface-container"
                 loading="lazy"
-                allowFullScreen
                 referrerPolicy="no-referrer-when-downgrade"
               />
               <div className="flex flex-wrap gap-2 border-t-2 border-on-surface bg-surface-container-low px-6 py-4">

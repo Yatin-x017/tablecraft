@@ -79,18 +79,19 @@ export interface BusinessHours {
   is_closed: boolean;
 }
 
-/* ── Image library (from the design mockups) ─────────────────────── */
+/* ── Image library ────────────────────────────────────────────────── */
+/**
+ * Local imagery (served from /public/images). Originally these pointed at
+ * aida-public CDN URLs, but two of them were silently rotated by the CDN
+ * into admin-dashboard screenshots, so all imagery is now self-hosted.
+ */
 export const IMG = {
-  pie: "https://lh3.googleusercontent.com/aida-public/AB6AXuAuq3J9y67bBgXVoBFWS3DNb4DAHCwL9Vps4478hebJ1TEBjSRYCXzBNRrIxBpuMeCJa7-MSs0ZdMWBaIhVeE1H2soe5d173twFWEtBAr3ZmOgVIR9ahuomi2YCqGEROGmFOld7-S9olxBbbx11HkCMBsUKSA_7SQVjlWI_MuDm_qpU5ticL1LDubBnGeFhUANtrvTDY6QtqBf_hoYQlGyR6TL_SgUcbU8YD5XNfe0bJSdoI1_zK0cmnqtS0mswnLaq1LWHKghDTNI",
-  galette:
-    "https://lh3.googleusercontent.com/aida-public/AB6AXuDvvESsRHDWKvAw87u-N3VvoXHHNdGvQ7gyZv7kQVElS4y_08nacRVTMBhSXWJEBVsfBTG1q9-zi17JLj_qmz2o6uNTRW5KnS1QsLt7q43pNfmcjC8MOvnzRJU1ww52o-h7dd0tgPRzFPbfJ0uZ4hHj_UZqL8mM66-uS2xXeXYC2_HO9yqeBEEbeWDEwZhYLfkvTQQ9NaQ5HQNcU21PaBH8_8vhSc5nMZbGK-Ku4DifJR5KF1YlFsM8",
-  latte:
-    "https://lh3.googleusercontent.com/aida-public/AB6AXuCPNShXSSbrq24h8w1hjSQb2l2Y3WXijJ1YqlHQu7SpOpHBjcvieIUNOBP5pj30TWgnlDgdwtTFgMH5Z9gWAp-Ebt1pIQ42J9l1OJ2d05deQtACJA8pcNBP6VqASQlGPVyBex-5XGMCIdzgqFelLBAYAsMXrwFE-6KCNUAQ3DNZVgoCdNIevy_LK6qLWp1TQ4oP0bDGuk2SSWd8418MLQAASyaG5VdIECBd7sZTLx72u5KFbcFtJFOW",
-  cake: "https://lh3.googleusercontent.com/aida-public/AB6AXuAr4ttc2DqBiWG5t0_nPr1fan7FY5Bk_TGH7a4iObhBZNy5AcvB4fWbPKi7c86vnfsyGGwlv5FRswNuGwE_Dh1Fgsui2a4NjKfxHEaok7MHNNR7mdBVmeueSVsoAvIHix5KzMkSgYucuIJqQ0-TfFn0-zS8SAisetJppBmlxQtPIDZ3dAE8ihcLnBcz6Ce6hycgkItij_xca0JmAzXaeRrPDYdQX_pm8i73gpj5m9tKioO_K9nrirY3",
-  cookie:
-    "https://lh3.googleusercontent.com/aida-public/AB6AXuAcluJlSpfHSEcCA0uJtBsvAgfoo3e7WAWF4vx2oL8UEnr-WI1liHAExa7h100GtrmW7jzjZthKm4nl2rJMUT3MgKmcHPkgAzIQOaQXxVUTiPH6x4p-zgb3wlH0vsWuYGbil6dsJYoGB-qNYLjqSCQvDzlf8hNPy3aiR61EkNOlUKp6or-u_lHV0aFliUz_GQtm0OTeHk1MNFI-5d7FdTxGfwSwoLIv5cHptfoYrGCfcCd0wGGc3EUi",
-  interior:
-    "https://lh3.googleusercontent.com/aida-public/AB6AXuCC5DDkqEPlMP-S20aAsW4odGQL6ghzaRBdnRc4JxFL9ajavJpzlNEy2sdMNyzWA6gg2oBm4Xgfc8_eNav8qj5aOnPh6F4YdZvpISsDRkCS5RbqKPWY2Wp4LJQRRsoZ8bdvnC0KV9oisP9sq9h5GOcgtTwPZspkWZjoq6b0IcKPMAqN4woEeLXLL5ChahgJGL8m7iuOyCeqw-TXEQU4I4MvIi60qtjF5OtFU-g3-zTtBUHNZOPhBAQ2",
+  pie: "/images/pie.jpg",
+  galette: "/images/galette.jpg",
+  latte: "/images/latte.jpg",
+  cake: "/images/cake.jpg",
+  cookie: "/images/cookie.jpg",
+  interior: "/images/interior.jpg",
 };
 
 /* ── Mock data ─────────────────────────────────────────────────────── */
