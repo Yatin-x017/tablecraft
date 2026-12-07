@@ -55,3 +55,15 @@ npm run validate:migrations
 
 Copy `.env.example` to `.env` and fill in the Supabase project URL + anon
 key (Project Settings → API) and EmailJS keys for transactional email.
+
+## Deployment (Cloudflare Pages)
+
+- **Build command:** `npm run build`
+- **Build output directory:** `dist`
+- **SPA routing:** `public/_redirects` serves `/index.html` for client-side routes.
+- **Environment variables (set in Cloudflare Pages dashboard, never in code):**
+  - `VITE_SUPABASE_URL`
+  - `VITE_SUPABASE_ANON_KEY`
+  - `VITE_EMAILJS_SERVICE_ID`
+  - `VITE_EMAILJS_TEMPLATE_ID`
+  - `VITE_EMAILJS_PUBLIC_KEY`

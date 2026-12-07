@@ -4,12 +4,21 @@ node_modules/
 # Build output
 dist/
 dist-ssr/
+build/
 *.local
 
 # Env files (never commit secrets)
 .env
 .env.*
 !.env.example
+*.key
+*.pem
+*.p12
+
+# Archives & local tooling
+archive/
+*.zip
+.freebuff/
 
 # Editor / OS
 .vscode/*

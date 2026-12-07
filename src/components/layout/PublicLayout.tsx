@@ -3,21 +3,10 @@ import { NavLink, Outlet, Link, useLocation } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion, type Variants } from "motion/react";
 import { cn } from "@/lib/utils";
 import { Icon } from "@/components/ui/Icon";
-import { NewsletterForm } from "@/components/NewsletterForm";
 import { PageFallback } from "@/components/PageStates";
 import { PageTransition } from "@/components/motion/PageTransition";
-import { fetchBusinessHours, fetchSiteSettings } from "@/lib/api";
-import type { BusinessHours, SiteSettings } from "@/lib/content";
-import { DAY_NAMES, formatTime } from "@/lib/format";
-
-const navItems = [
-  { to: "/menu", label: "Menu", icon: "restaurant_menu" },
-  { to: "/catering", label: "Catering", icon: "bakery_dining" },
-  { to: "/gallery", label: "Gallery", icon: "photo_library" },
-  { to: "/events", label: "Events", icon: "celebration" },
-  { to: "/about", label: "About", icon: "info" },
-  { to: "/contact", label: "Contact", icon: "mail" },
-];
+import { Footer, SOCIALS, SocialWordmark } from "@/components/layout/Footer";
+import { navItems } from "@/lib/navigation";
 
 function BrandLockup({ className }: { className?: string }) {
   return (
@@ -106,12 +95,6 @@ function SideNav() {
 const drawerItems: Array<{ to: string; label: string; icon: string; end?: boolean }> = [
   { to: "/", label: "Home", icon: "home", end: true },
   ...navItems,
-];
-
-const drawerSocials = [
-  { label: "Instagram", icon: "photo_camera", href: "https://instagram.com/crumbandconfetti" },
-  { label: "Facebook", icon: "thumb_up", href: "https://facebook.com/crumbandconfetti" },
-  { label: "TikTok", icon: "music_note", href: "https://tiktok.com/@crumbandconfetti" },
 ];
 
 /** Entrance/exit orchestration — links cascade in, then recede on close. */
@@ -322,7 +305,7 @@ function MobileMenu() {
             {/* Footer: socials + top task CTA */}
             <div className="border-t-2 border-on-surface px-5 py-5">
               <div className="mb-4 flex items-center justify-center gap-2">
-                {drawerSocials.map((s) => (
+                {SOCIALS.map((s) => (
                   <a
                     key={s.label}
                     href={s.href}
@@ -331,7 +314,7 @@ function MobileMenu() {
                     aria-label={`${s.label} (opens in a new tab)`}
                     className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-on-surface bg-surface-white shadow-[2px_2px_0_#231a11] transition-all hover:-translate-y-0.5 hover:bg-secondary-container active:translate-y-0"
                   >
-                    <Icon name={s.icon} size="sm" />
+                    <SocialWordmark label={s.label} />
                   </a>
                 ))}
               </div>
@@ -364,283 +347,6 @@ function TopNav() {
         <MobileMenu />
       </div>
     </nav>
-  );
-}
-
-/* ── Footer: utility + conversion hub ─────────────────────────────── */
-
-function FooterHours({ hours }: { hours: BusinessHours[] }) {
-  if (hours.length === 0) {
-    return <p className="font-body-sm text-background-cream/60">Hours coming soon.</p>;
-  }
-  const today = new Date().getDay();
-  return (
-    <ul className="space-y-2">
-      {hours.map((h) => {
-        const isToday = h.day_of_week === today;
-        return (
-          <li
-            key={h.day_of_week}
-            className={cn(
-              "grid grid-cols-[1fr_auto] items-baseline gap-x-4 font-body-sm",
-              isToday ? "font-bold text-background-cream" : "text-background-cream/70"
-            )}
-          >
-            <span className="flex items-center gap-2">
-              {isToday && <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-success-mint" />}
-              {DAY_NAMES[h.day_of_week]}
-              {isToday && <span className="sr-only"> (today)</span>}
-            </span>
-            <span className="whitespace-nowrap text-right tabular-nums">
-              {h.is_closed ? "Closed" : `${formatTime(h.open_time)} – ${formatTime(h.close_time)}`}
-            </span>
-          </li>
-        );
-      })}
-    </ul>
-  );
-}
-
-/**
- * "Kitchen is LIVE" indicator — derived from today's business hours rather
- * than hardcoded: green pulse while open, dim "back soon" once closed.
- */
-function KitchenStatus({ hours }: { hours: BusinessHours[] }) {
-  const now = new Date();
-  const today = hours.find((h) => h.day_of_week === now.getDay());
-
-  let isOpen = false;
-  if (today && !today.is_closed) {
-    const minutesNow = now.getHours() * 60 + now.getMinutes();
-    const [oh, om] = today.open_time.split(":").map(Number);
-    const [ch, cm] = today.close_time.split(":").map(Number);
-    isOpen = minutesNow >= oh * 60 + om && minutesNow < ch * 60 + cm;
-  }
-
-  return (
-    <p className="mt-4 flex items-center gap-2 font-body-sm text-background-cream/70">
-      <span
-        aria-hidden="true"
-        className={cn("h-2 w-2 rounded-full", isOpen ? "animate-pulse bg-success-mint" : "bg-background-cream/40")}
-      />
-      {isOpen ? (
-        "Kitchen is LIVE"
-      ) : (
-        <span>
-          Kitchen opens {today && !today.is_closed ? formatTime(today.open_time) : "tomorrow"}
-        </span>
-      )}
-    </p>
-  );
-}
-
-const fallbackSocials = [
-  { label: "Instagram", icon: "photo_camera", href: "https://instagram.com/crumbandconfetti" },
-  { label: "Facebook", icon: "thumb_up", href: "https://facebook.com/crumbandconfetti" },
-  { label: "TikTok", icon: "music_note", href: "https://tiktok.com/@crumbandconfetti" },
-];
-
-export function Footer() {
-  const [settings, setSettings] = useState<SiteSettings | null>(null);
-  const [hours, setHours] = useState<BusinessHours[]>([]);
-
-  useEffect(() => {
-    let cancelled = false;
-    void (async () => {
-      const [s, h] = await Promise.all([fetchSiteSettings(), fetchBusinessHours()]);
-      if (cancelled) return;
-      setSettings(s);
-      setHours(h);
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  // CMS-configured socials first, falling back to the branded defaults.
-  const cmsSocials = settings?.social_links ?? {};
-  const socials = [
-    { label: "Instagram", icon: "photo_camera", href: cmsSocials.instagram },
-    { label: "Facebook", icon: "thumb_up", href: cmsSocials.facebook },
-    { label: "TikTok", icon: "music_note", href: cmsSocials.tiktok },
-  ].map((s) => ({ ...s, href: s.href || fallbackSocials.find((f) => f.label === s.label)?.href }));
-
-  return (
-    <footer className="mt-16 border-t-2 border-on-surface pb-26 md:ml-[240px] md:pb-0">
-      {/* Book CTA band — warm gradient */}
-      <div className="sunset-gradient px-margin-mobile py-10 md:px-margin-desktop md:py-12">
-        <div className="mx-auto flex max-w-container-max flex-col items-center justify-between gap-5 text-center md:flex-row md:gap-6 md:text-left">
-          <div>
-            <h2 className="font-headline-lg-mobile text-headline-lg-mobile md:font-headline-lg md:text-headline-lg text-on-surface">
-              Got a sweet tooth calling?
-            </h2>
-            <p className="font-body-md text-on-surface/80">
-              Reserve your table in under a minute — no phone tag required.
-            </p>
-          </div>
-          <Link
-            to="/book"
-            className="group inline-flex items-center gap-2 rounded-[20px] border-2 border-on-surface bg-on-surface px-8 py-4 font-label-bold text-label-bold uppercase text-surface-white shadow-[6px_6px_0_#ff6586] transition-all hover:scale-[1.02] hover:bg-primary active:translate-y-0.5 active:shadow-[3px_3px_0_#ff6586]"
-          >
-            Book a Table
-            <Icon
-              name="arrow_forward"
-              size="sm"
-              className="transition-transform duration-200 group-hover:translate-x-0.5"
-            />
-          </Link>
-        </div>
-      </div>
-
-      {/* Slim newsletter band */}
-      <div className="bg-on-surface text-background-cream">
-        <div className="mx-auto flex max-w-container-max flex-col items-center justify-between gap-5 border-b border-background-cream/15 px-margin-mobile py-10 md:flex-row md:px-margin-desktop">
-          <div className="max-w-md text-center md:text-left">
-            <p className="font-label-bold text-label-bold uppercase tracking-widest text-secondary-container">
-              Join the sprinkle list
-            </p>
-            <p className="mt-1 font-body-sm text-background-cream/70">
-              New bakes, events &amp; secret menu drops — straight to your inbox.
-            </p>
-          </div>
-          <NewsletterForm className="max-w-md" />
-        </div>
-      </div>
-
-      {/* Main footer grid — 4 balanced columns */}
-      <div className="footer-wash text-background-cream">
-        <div className="mx-auto grid max-w-container-max grid-cols-1 gap-9 px-margin-mobile py-10 sm:grid-cols-2 sm:py-14 md:px-margin-desktop lg:grid-cols-12 lg:gap-8">
-          {/* Brand + socials */}
-          <div className="sm:col-span-2 lg:col-span-4">
-            <div className="mb-4 flex items-center gap-2">
-              <Icon name="cake" className="text-primary-container" size="md" />
-              <span className="font-headline-md text-headline-md font-bold leading-none tracking-tight">
-                CRUMB &amp; CONFETTI
-              </span>
-            </div>
-            <p className="mb-6 max-w-xs font-body-sm text-background-cream/70">
-              {settings?.description ?? "Artisanal pastries, craft coffee, and a daily dose of celebration."}
-            </p>
-            <div className="flex gap-2">
-              {socials.map((s) => (
-                <a
-                  key={s.label}
-                  href={s.href}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label={`${s.label} (opens in a new tab)`}
-                  className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-background-cream/25 bg-surface-white/5 transition-all hover:-translate-y-0.5 hover:border-on-surface hover:bg-secondary-container hover:text-on-surface"
-                >
-                  <Icon name={s.icon} size="sm" />
-                </a>
-              ))}
-            </div>
-          </div>
-
-          {/* Explore — single tidy column (legal links live in the bottom bar) */}
-          <nav className="lg:col-span-2" aria-label="Footer navigation">
-            <h3 className="mb-5 font-label-bold text-label-bold uppercase tracking-widest text-secondary-container">
-              Explore
-            </h3>
-            <ul className="space-y-3">
-              {navItems.map((item) => (
-                <li key={item.to}>
-                  <Link
-                    to={item.to}
-                    className="group inline-flex items-center gap-2 font-body-sm text-background-cream/80 transition-colors hover:text-primary-container"
-                  >
-                    {/* Reserved arrow slot so labels don't shift on hover */}
-                    <span aria-hidden="true" className="flex w-4 items-center justify-center">
-                      <Icon
-                        name="arrow_forward"
-                        size="sm"
-                        className="text-primary-container opacity-0 transition-all duration-200 group-hover:translate-x-0.5 group-hover:opacity-100"
-                      />
-                    </span>
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-
-          {/* Visit us */}
-          <div className="lg:col-span-3">
-            <h3 className="mb-5 font-label-bold text-label-bold uppercase tracking-widest text-secondary-container">
-              Visit us
-            </h3>
-            <address className="space-y-3 font-body-sm not-italic text-background-cream/80">
-              <p className="flex items-start gap-2">
-                <Icon name="location_on" size="sm" className="mt-0.5 shrink-0 text-primary-container" />
-                <span>
-                  {settings?.address}, {settings?.city}
-                </span>
-              </p>
-              <p>
-                <a
-                  href={`tel:${settings?.phone}`}
-                  className="flex items-center gap-2 transition-colors hover:text-primary-container"
-                >
-                  <Icon name="call" size="sm" className="shrink-0 text-primary-container" /> {settings?.phone}
-                </a>
-              </p>
-              <p>
-                <a
-                  href={`mailto:${settings?.email}`}
-                  className="flex items-start gap-2 transition-colors hover:text-primary-container"
-                >
-                  <Icon name="mail" size="sm" className="mt-0.5 shrink-0 text-primary-container" />
-                  <span className="break-words">{settings?.email}</span>
-                </a>
-              </p>
-            </address>
-          </div>
-
-          {/* Hours — fixed two-column rows, no wrapping */}
-          <div className="lg:col-span-3">
-            <h3 className="mb-5 font-label-bold text-label-bold uppercase tracking-widest text-secondary-container">
-              Hours
-            </h3>
-            <FooterHours hours={hours} />
-            <KitchenStatus hours={hours} />
-          </div>
-        </div>
-
-        {/* Confetti divider — brand whimsy between the grid and legal bar */}
-        <div aria-hidden="true" className="flex items-center justify-center gap-1.5 py-5">
-          <span className="h-2 w-2 rotate-45 rounded-[2px] bg-primary" />
-          <span className="h-2 w-2 rounded-full bg-secondary-container" />
-          <span className="h-2.5 w-2.5 -rotate-12 rounded-[3px] bg-tertiary-container" />
-          <span className="h-2 w-2 rotate-12 rounded-[2px] bg-primary-container" />
-          <span className="h-2 w-2 rounded-full bg-background-cream/30" />
-        </div>
-
-        {/* Legal bar */}
-        <div className="border-t border-background-cream/15">
-          <div className="mx-auto flex max-w-container-max flex-wrap items-center justify-center gap-x-6 gap-y-2 px-margin-mobile py-5 text-center font-body-sm text-background-cream/60 sm:justify-between sm:py-6 md:px-margin-desktop">
-            <p>© {new Date().getFullYear()} Crumb &amp; Confetti. All rights sprinkled with joy.</p>
-            <nav className="flex items-center gap-5" aria-label="Legal">
-              <Link to="/privacy" className="transition-colors hover:text-primary-container">
-                Privacy
-              </Link>
-              <Link to="/terms" className="transition-colors hover:text-primary-container">
-                Terms
-              </Link>
-              <Link
-                to="/admin"
-                className="inline-flex items-center gap-1 transition-colors hover:text-primary-container"
-                title="Admin dashboard"
-              >
-                <Icon name="settings" size="sm" /> Staff
-              </Link>
-            </nav>
-            <p className="flex items-center gap-1.5">
-              Baked with <Icon name="favorite" size="sm" className="text-tertiary-container" /> in {settings?.city ?? "Brooklyn"}
-            </p>
-          </div>
-        </div>
-      </div>
-    </footer>
   );
 }
 
