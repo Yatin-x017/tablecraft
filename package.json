@@ -7,9 +7,11 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "archive": "node scripts/make-archive.js",
     "preview": "vite preview",
     "typecheck": "tsc -b --noEmit",
-    "validate:migrations": "bash scripts/validate-migrations.sh"
+    "validate:migrations": "bash scripts/validate-migrations.sh",
+    "prepare:archive": "npm install --include=dev --no-audit --no-fund"
   },
   "dependencies": {
     "@emailjs/browser": "^4.4.1",
@@ -30,6 +32,7 @@
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.4",
     "@vitejs/plugin-react": "^6.0.5",
+    "jszip": "3.10.2",
     "tailwindcss": "^4.3.3",
     "typescript": "^7.0.2",
     "vite": "^8.2.1"

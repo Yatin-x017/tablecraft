@@ -215,7 +215,95 @@
   background-image: var(--gradient-sunset);
 }
 
-/* Deep espresso footer wash — keeps the dark band from reading flat */
-@utility footer-wash {
-  background-image: linear-gradient(180deg, #2c221e 0%, #1d1510 100%);
+/* ── Editorial mega-footer (dark canvas) ──────────────────────────── */
+
+/* Deep espresso canvas: subtle radial coral glow from one corner + soft
+   berry counter-glow, over a vertical espresso gradient. Hairline
+   dividers only — no hard borders. */
+@utility footer-canvas {
+  background-color: #1a1310;
+  background-image:
+    radial-gradient(ellipse 60% 45% at 88% 0%, rgb(174 49 21 / 0.09), transparent 70%),
+    radial-gradient(ellipse 45% 40% at 0% 100%, rgb(188 5 74 / 0.07), transparent 65%),
+    linear-gradient(175deg, #231a11 0%, #1a1310 100%);
+}
+
+/* Faint film-grain noise so the dark canvas doesn't band on big screens */
+@utility footer-grain {
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='160'%20height='160'%3E%3Cfilter%20id='n'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='0.85'%20numOctaves='2'%20stitchTiles='stitch'/%3E%3C/filter%3E%3Crect%20width='160'%20height='160'%20filter='url(%23n)'%20opacity='0.4'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+  opacity: 0.06;
+}
+
+/* Gentle bob for the scattered sprinkles */
+@utility footer-float {
+  animation: footer-float 7s ease-in-out infinite;
+}
+
+/* Infinite marquee track — pauses on hover (see .footer-marquee below) */
+@utility footer-marquee-track {
+  animation: footer-marquee 32s linear infinite;
+}
+
+/* Dark-canvas overrides for the shared NewsletterForm: 2px field + the
+   brand offset focus shadow, recolored to the berry accent. */
+@utility footer-newsletter {
+  & input {
+    border-color: rgb(255 248 240 / 0.35);
+    background-color: rgb(255 255 255 / 0.08);
+    color: var(--color-background-cream);
+    &::placeholder {
+      color: rgb(255 248 240 / 0.45);
+    }
+    &:focus {
+      border-color: var(--color-primary-container);
+      box-shadow: 4px 4px 0 0 var(--color-tertiary-container);
+    }
+  }
+  & button {
+    border-color: rgb(255 248 240 / 0.85);
+    box-shadow: 3px 3px 0 0 var(--color-tertiary-container);
+  }
+  /* WCAG AA: error-red doesn't clear 4.5:1 on espresso — berry does */
+  & [role="alert"] {
+    color: var(--color-tertiary-container);
+  }
+  & [role="status"] {
+    border-color: var(--color-success-mint);
+    background-color: rgb(46 196 182 / 0.15);
+    color: var(--color-background-cream);
+  }
+}
+
+@keyframes footer-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-12px);
+  }
+}
+
+@keyframes footer-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* Pause the marquee whenever the pointer rests on the band */
+.footer-marquee:hover .footer-marquee-track {
+  animation-play-state: paused;
+}
+
+/* Belt-and-braces: the component also renders static fallbacks, but the
+   CSS should never animate for reduced-motion users either */
+@media (prefers-reduced-motion: reduce) {
+  .footer-float,
+  .footer-marquee-track {
+    animation: none;
+  }
 }
